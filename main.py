@@ -22,6 +22,7 @@ import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from google import genai
 from google.genai import types
@@ -477,4 +478,33 @@ def sync_offline(body: SyncIn) -> dict[str, Any]:
     return {"synced": synced, "profile": db.get_student_profile(body.student_id)}
 
 
-app.mount("/", StaticFiles(directory=str(BASE_DIR / "static"), html=True), name="static")
+STATIC_DIR = BASE_DIR / "static"
+ALLOWED_STATIC_FILES = {
+    "index.html",
+    "styles.css",
+    "app.js",
+    "labs.js",
+    "offline_data.js",
+    "manifest.json",
+    "sw.js",
+    "icon.svg",
+}
+
+if STATIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
+else:
+    @app.get("/")
+    def serve_index():
+        target = BASE_DIR / "index.html"
+        if not target.is_file():
+            raise HTTPException(404, "index.html not found")
+        return FileResponse(target)
+
+    @app.get("/{filename}")
+    def serve_static_root(filename: str):
+        if filename not in ALLOWED_STATIC_FILES:
+            raise HTTPException(404, "Not found")
+        target = BASE_DIR / filename
+        if not target.is_file():
+            raise HTTPException(404, "Not found")
+        return FileResponse(target)
