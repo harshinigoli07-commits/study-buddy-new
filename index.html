@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#4F46E5">
+  <title>Study Buddy — AI Learning Companion</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
+      <div class="brand">
+        <img src="/icon.svg" alt="Study Buddy logo">
+        <div>
+          <div class="brand-name">Study Buddy</div>
+          <div class="brand-tag">AI Math • Physics • Chem</div>
+        </div>
+      </div>
+
+      <div class="student-card">
+        <div class="student-row">
+          <div class="avatar" id="avatar-initial">S</div>
+          <input class="name-input" id="student-name" type="text" maxlength="32" value="Student" aria-label="Student name" title="Click to rename your profile">
+        </div>
+        <div class="level-row">
+          <span id="level-title">Curious Explorer</span>
+          <span id="xp-text">0 XP</span>
+        </div>
+        <div class="xp-bar"><span id="xp-fill" style="width:0%"></span></div>
+        <div class="mini-stats">
+          <div class="mini-stat"><strong id="stat-streak">1</strong><span>Streak</span></div>
+          <div class="mini-stat"><strong id="stat-badges">0</strong><span>Badges</span></div>
+          <div class="mini-stat"><strong id="stat-asked">0</strong><span>Doubts</span></div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="tutor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span data-i18n="navTutor">AI Tutor</span>
+        </button>
+        <button class="nav-btn" data-view="quiz">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-i18n="navQuiz">Practice Quiz</span>
+        </button>
+        <button class="nav-btn" data-view="labs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/></svg>
+          <span data-i18n="navLabs">Interactive Labs</span>
+        </button>
+        <button class="nav-btn" data-view="progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span data-i18n="navProgress">Progress &amp; Board</span>
+        </button>
+        <button class="nav-btn" data-view="guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span data-i18n="navGuide">Study Guide</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div>
+          <label class="field-label" for="grade-select">Grade Level</label>
+          <select id="grade-select" style="width:100%"></select>
+        </div>
+        <div>
+          <label class="field-label" for="lang-select">Language (Text + Voice)</label>
+          <select id="lang-select" style="width:100%">
+            <option value="en-IN">English</option>
+            <option value="hi-IN">हिन्दी (Hindi)</option>
+            <option value="te-IN">తెలుగు (Telugu)</option>
+            <option value="ta-IN">தமிழ் (Tamil)</option>
+            <option value="es-ES">Español (Spanish)</option>
+            <option value="fr-FR">Français (French)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="voice-rate">Voice Speed</label>
+          <select id="voice-rate" style="width:100%">
+            <option value="0.85">Slow (0.85x)</option>
+            <option value="1" selected>Normal (1x)</option>
+            <option value="1.2">Fast (1.2x)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button>
+          <span class="status-pill" id="conn-pill"><span class="status-dot"></span><span id="conn-text">Online</span></span>
+          <select id="model-select" class="model-select" aria-label="AI Model">
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+          </select>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" id="btn-low-bw" title="Optimize for slow internet connections">Lite Data</button>
+          <button class="icon-btn" id="btn-dyslexia" title="Wider letter spacing for readability">Aa+</button>
+          <button class="icon-btn" id="btn-theme" title="Toggle light or dark mode">Theme</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- VIEW 1: AI TUTOR -->
+        <section class="view active" id="view-tutor">
+          <div class="tutor-header">
+            <div>
+              <h1>Personal AI Tutor</h1>
+              <p id="tutor-subtitle">Grounded in curriculum formulas • Verified with SymPy • Text, photo &amp; voice</p>
+            </div>
+            <div class="chip-bar" role="group" aria-label="Pedagogy mode">
+              <button class="chip mode-chip active" data-mode="socratic" data-i18n="socratic">Hint Mode</button>
+              <button class="chip mode-chip" data-mode="step_by_step" data-i18n="stepByStep">Full Steps</button>
+            </div>
+          </div>
+
+          <div class="chip-bar" style="margin-bottom:10px" role="group" aria-label="Subject filter">
+            <button class="chip active" data-subject="Auto">Auto Detect</button>
+            <button class="chip" data-subject="Mathematics">Mathematics</button>
+            <button class="chip" data-subject="Physics">Physics</button>
+            <button class="chip" data-subject="Chemistry">Chemistry</button>
+            <button class="chip" id="btn-clear-chat" style="margin-left:auto">New Chat</button>
+          </div>
+
+          <div class="chat-box">
+            <div class="chat-log" id="chat-log" aria-live="polite">
+              <div id="welcome-state">
+                <h3 style="margin:0 0 4px">What would you like to learn today?</h3>
+                <p style="margin:0;color:var(--ink-muted);font-size:0.88rem">
+                  Type a problem, upload a photo of handwritten notes or textbook diagrams, speak with the mic, or tap a starter problem below:
+                </p>
+                <div class="welcome-grid" id="sample-grid"></div>
+              </div>
+            </div>
+
+            <div class="composer">
+              <div class="attachment-bar" id="attach-bar">
+                <img id="attach-preview" alt="Attached problem preview">
+                <div style="flex:1;min-width:0">
+                  <strong id="attach-name" style="display:block;font-size:0.8rem">photo.jpg</strong>
+                  <span id="attach-info" style="color:var(--ink-soft);font-size:0.74rem">Ready to transcribe</span>
+                </div>
+                <button class="btn btn-sm" id="btn-remove-img" type="button">Remove</button>
+              </div>
+
+              <div class="composer-row">
+                <textarea id="chat-input" rows="2" placeholder="Ask a Math, Physics, or Chemistry question… or snap a photo!"></textarea>
+                <button class="btn btn-primary" id="btn-send" type="button" data-i18n="send">Ask Tutor</button>
+              </div>
+
+              <div class="composer-tools">
+                <div class="tool-group">
+                  <input type="file" id="file-input" accept="image/*" hidden>
+                  <button class="btn btn-sm" id="btn-upload" type="button">📎 <span data-i18n="uploadPhoto">Upload Photo</span></button>
+                  <button class="btn btn-sm" id="btn-camera" type="button">📷 <span data-i18n="cameraBtn">Camera</span></button>
+                  <button class="btn btn-sm" id="btn-mic" type="button">🎤 <span data-i18n="speak">Voice</span></button>
+                  <button class="btn btn-sm" id="btn-read-last" type="button">🔊 <span data-i18n="readAloud">Listen</span></button>
+                </div>
+                <label style="font-size:0.76rem;color:var(--ink-soft);display:flex;align-items:center;gap:4px;cursor:pointer">
+                  <input type="checkbox" id="chk-auto-speak"> Auto-speak replies
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PRACTICE QUIZ -->
+        <section class="view" id="view-quiz">
+          <h1 class="section-title" data-i18n="quizTitle">Adaptive Practice Quiz</h1>
+          <p class="section-sub">Difficulty automatically adapts to your mastery level for each topic. Works offline too!</p>
+          <div class="card" style="margin-bottom:16px">
+            <div class="quiz-controls">
+              <select id="quiz-subject" aria-label="Quiz Subject">
+                <option value="Auto">Auto Subject</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+              </select>
+              <input type="text" id="quiz-topic" placeholder="Topic, e.g. Quadratic Equations, Ohm's Law, Acids & Bases" style="flex:1;min-width:220px">
+              <select id="quiz-count" aria-label="Number of questions">
+                <option value="3">3 Questions</option>
+                <option value="4">4 Questions</option>
+                <option value="5">5 Questions</option>
+              </select>
+              <button class="btn btn-primary" id="btn-start-quiz" data-i18n="startQuiz">Generate Quiz</button>
+            </div>
+            <div class="chip-bar" id="quiz-quick-topics">
+              <button class="chip" data-qt="Fractions & Decimals" data-qs="Mathematics">Fractions</button>
+              <button class="chip" data-qt="Quadratic Equations" data-qs="Mathematics">Quadratics</button>
+              <button class="chip" data-qt="Newton's Laws" data-qs="Physics">Newton's Laws</button>
+              <button class="chip" data-qt="Ohm's Law" data-qs="Physics">Ohm's Law</button>
+              <button class="chip" data-qt="Balancing Equations" data-qs="Chemistry">Balancing Eqs</button>
+              <button class="chip" data-qt="Acids, Bases & pH" data-qs="Chemistry">Acids &amp; pH</button>
+            </div>
+          </div>
+          <div id="quiz-area"></div>
+        </section>
+
+        <!-- VIEW 3: INTERACTIVE LABS -->
+        <section class="view" id="view-labs">
+          <h1 class="section-title">Interactive Science Labs</h1>
+          <p class="section-sub">Explore Math, Physics &amp; Chemistry visually at 60fps — works 100% offline. Send any simulation straight to your AI Tutor!</p>
+
+          <div class="lab-tabs">
+            <button class="chip mode-chip lab-tab-btn active" data-lab="projectile">Physics: Projectile Motion</button>
+            <button class="chip mode-chip lab-tab-btn" data-lab="quadratic">Math: Quadratic Grapher</button>
+            <button class="chip mode-chip lab-tab-btn" data-lab="atom">Chemistry: Bohr Atom</button>
+            <button class="btn btn-sm btn-primary" id="btn-ask-lab" style="margin-left:auto">Ask Tutor About This Lab →</button>
+          </div>
+
+          <!-- Lab 1: Projectile -->
+          <div class="lab-panel" data-lab="projectile">
+            <div class="lab-layout">
+              <div class="lab-canvas-wrap">
+                <canvas id="canvas-projectile" width="640" height="360"></canvas>
+              </div>
+              <div class="card">
+                <h3>Launch Controls</h3>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Initial Velocity (v₀)</span><span id="val-v0">24 m/s</span></div>
+                  <input type="range" id="lab-v0" min="10" max="40" value="24">
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Launch Angle (θ)</span><span id="val-angle">45°</span></div>
+                  <input type="range" id="lab-angle" min="15" max="80" value="45">
+                </div>
+                <div class="slider-group">
+                  <label class="field-label" for="lab-g">Planet Gravity</label>
+                  <select id="lab-g" style="width:100%">
+                    <option value="9.8" selected>Earth (9.8 m/s²)</option>
+                    <option value="1.6">Moon (1.6 m/s²)</option>
+                    <option value="3.7">Mars (3.7 m/s²)</option>
+                    <option value="24.8">Jupiter (24.8 m/s²)</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary" id="btn-launch-proj" style="width:100%">▶ Launch Simulation</button>
+                <div class="metric-grid">
+                  <div class="metric-tile"><span>Range (R)</span><strong id="metric-range">—</strong></div>
+                  <div class="metric-tile"><span>Max Height</span><strong id="metric-height">—</strong></div>
+                  <div class="metric-tile"><span>Flight Time</span><strong id="metric-time">—</strong></div>
+                  <div class="metric-tile"><span>Gravity (g)</span><strong id="metric-g">—</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 2: Quadratic Grapher -->
+          <div class="lab-panel" data-lab="quadratic" style="display:none">
+            <div class="lab-layout">
+              <div class="lab-canvas-wrap">
+                <canvas id="canvas-quadratic" width="640" height="360"></canvas>
+              </div>
+              <div class="card">
+                <h3>Parabola Coefficients</h3>
+                <div class="formula-pill" id="metric-eq" style="margin-bottom:12px;text-align:center">y = 1x² − 5x + 6</div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Coefficient a</span><span id="val-qa">1</span></div>
+                  <input type="range" id="lab-qa" min="-3" max="3" step="0.5" value="1">
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Coefficient b</span><span id="val-qb">-5</span></div>
+                  <input type="range" id="lab-qb" min="-8" max="8" step="1" value="-5">
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Coefficient c</span><span id="val-qc">6</span></div>
+                  <input type="range" id="lab-qc" min="-8" max="10" step="1" value="6">
+                </div>
+                <div class="metric-grid">
+                  <div class="metric-tile"><span>Discriminant (Δ)</span><strong id="metric-disc">—</strong></div>
+                  <div class="metric-tile"><span>Vertex</span><strong id="metric-vertex">—</strong></div>
+                </div>
+                <div class="metric-tile"><span>Real Roots (x-intercepts)</span><strong id="metric-roots">—</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 3: Bohr Atom -->
+          <div class="lab-panel" data-lab="atom" style="display:none">
+            <div class="lab-layout">
+              <div class="lab-canvas-wrap">
+                <canvas id="canvas-atom" width="640" height="360"></canvas>
+              </div>
+              <div class="card">
+                <h3>Select Element</h3>
+                <select id="lab-element" style="width:100%;margin-bottom:12px"></select>
+                <div class="metric-grid">
+                  <div class="metric-tile"><span>Atomic Number (Z)</span><strong id="metric-atom-z">—</strong></div>
+                  <div class="metric-tile"><span>Mass / Neutrons</span><strong id="metric-atom-mass">—</strong></div>
+                  <div class="metric-tile"><span>Shells (K,L,M)</span><strong id="metric-atom-cfg">—</strong></div>
+                  <div class="metric-tile"><span>Valency</span><strong id="metric-atom-valency">—</strong></div>
+                </div>
+                <div class="realworld-box" id="atom-bond-note" style="margin-top:12px">Select an element to see how it bonds.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PROGRESS & LEADERBOARD -->
+        <section class="view" id="view-progress">
+          <h1 class="section-title">Progress, Mastery &amp; Leaderboard</h1>
+          <p class="section-sub">Your adaptive learning path updates automatically after every doubt solved and quiz completed.</p>
+
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card">
+              <h3>Subject XP Breakdown</h3>
+              <div id="subject-xp-bars"></div>
+            </div>
+            <div class="card">
+              <h3>Recommended Next Topics</h3>
+              <div id="recommended-list" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <h3>Badges &amp; Achievements</h3>
+            <div class="badge-grid" id="badge-grid"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Topic Mastery</h3>
+              <div id="mastery-list" style="font-size:0.88rem;color:var(--ink-muted)">Complete a practice quiz to unlock mastery tracking!</div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <h3 style="margin:0">Class Leaderboard</h3>
+                <span style="font-size:0.72rem;color:var(--ink-soft)">Peers marked * are demo data</span>
+              </div>
+              <table class="board-table">
+                <thead><tr><th>#</th><th>Student</th><th>Grade</th><th>Streak</th><th>XP</th></tr></thead>
+                <tbody id="leaderboard-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: STUDY GUIDE & OFFLINE -->
+        <section class="view" id="view-guide">
+          <h1 class="section-title">Curriculum Study Guide &amp; Offline Hub</h1>
+          <p class="section-sub">Fast-loading Grade 6–12 reference cards powering our local RAG retriever — available offline via PWA caching.</p>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="quiz-controls" style="margin-bottom:0">
+              <input type="search" id="guide-search" placeholder="Search formulas, laws, or topics…" style="flex:1;min-width:220px">
+              <select id="guide-subject">
+                <option value="All">All Subjects</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+              </select>
+              <button class="btn" id="btn-sync-now">Sync Offline Queue</button>
+              <button class="btn btn-primary" id="btn-install-pwa" style="display:none">Install App</button>
+            </div>
+            <div id="offline-diag" style="margin-top:10px;font-size:0.8rem;color:var(--ink-soft)"></div>
+          </div>
+
+          <div class="grid-2" id="guide-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Camera Capture Modal -->
+  <div class="modal-backdrop" id="camera-modal" role="dialog" aria-modal="true" aria-label="Capture handwritten problem">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Snap a Handwritten Problem or Diagram</h3>
+        <button class="btn btn-sm" id="btn-close-cam">Close</button>
+      </div>
+      <video id="camera-video" autoplay playsinline></video>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-primary" id="btn-snap-cam">Capture Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/offline_data.js"></script>
+  <script src="/labs.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
